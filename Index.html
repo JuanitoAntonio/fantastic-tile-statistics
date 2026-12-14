@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Votación de Pisos — Sala de Ventas</title>
+  <style>
+    :root {
+      --bg: #f5f4f0;
+      --card: #ffffff;
+      --text: #1f2421;
+      --muted: #5c635e;
+      --accent: #8f5629;
+      --accent-hover: #73431e;
+      --border: #e2dfd7;
+      --winner-bg: #eef5ef;
+      --winner-border: #2e7d32;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .progress-bar-wrap {
+      background: #e6e3da;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 16px auto 8px;
+      max-width: 640px;
+    }
+
+    .progress-bar-fill {
+      background: var(--accent);
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .progress-text {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .arena {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 760px) {
+      .arena {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .option-card.kept {
+      border-color: var(--winner-border);
+      background: var(--winner-bg);
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .badge-kept {
+      background: #d8ead9;
+      color: #1b5e20;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .badge-challenger {
+      background: #f3ece4;
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .img-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #eae8e2;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-footer {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .design-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    button.pick-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button.pick-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .summary-card img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin: 16px 0;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 85px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-family: inherit;
+      margin: 12px 0;
+      resize: vertical;
+    }
+
+    .secondary-btn {
+      padding: 11px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: #f8f2ec;
+    }
+
+    .status-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Elige el piso que más te guste para la sala de ventas</h1>
+      <p class="subtitle" id="subtitleText">
+        Esta es una comparativa para escoger el PISO y Azulejo de nuestra sala de ventas. El diseño que elijas se quedará en su lado y el otro se cambiará por el siguiente en orden. 
+      </p>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+      <div class="progress-text" id="progressText">Comparación 1 de 19</div>
+    </header>
+
+    <main id="app"></main>
+  </div>
+
+  <script>
+    // 1. Pega aquí la URL de tu aplicación web de Google Apps Script cuando la tengas:
+    const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz4f_SZsM9SeM4XIMFdrBIbmmOFAbxJX7jvbLYo0_aJetTC_VGpTKiZFn5HcKHn5fNYtA/exec";
+
+    // 2. Lista exacta de tus imágenes dentro de la carpeta "Proyecto remodelacion":
+    const FLOOR_DESIGNS = [
+      { id: "prototipo_3", name: "Prototipo 3", image: "Prototipo 3.jpg" },
+      { id: "prototipo_4", name: "Prototipo 4", image: "prototipo 4.jpg" },
+      { id: "prototipo_5", name: "Prototipo 5", image: "Prototipo 5.jpg" },
+      { id: "prototipo_6", name: "Prototipo 6", image: "Prototipo 6.jpg" },
+      { id: "prototipo_7", name: "Prototipo 7", image: "Prototipo 7.jpg" },
+      { id: "prototipo_8", name: "Prototipo 8", image: "Prototipo 8.jpg" },
+      { id: "prototipo_9", name: "Prototipo 9", image: "Prototipo 9.jpg" },
+      { id: "prototipo_10", name: "Prototipo 10", image: "Prototipo 10.jpg" },
+      { id: "prototipo_11", name: "Prototipo 11", image: "prototipo 11.jpg" },
+      { id: "prototipo_12", name: "Prototipo 12", image: "Prototipo 12.jpg" },
+      { id: "prototipo_13", name: "Prototipo 13", image: "Prototipo 13.jpg" },
+      { id: "prototipo_14", name: "Prototipo 14", image: "Prototipo 14.jpg" },
+      { id: "prototipo_15", name: "Prototipo 15", image: "Prototipo 15.jpg" },
+      { id: "prototipo_16", name: "Prototipo 16", image: "Prototipo 16.jpg" },
+      { id: "prototipo_22", name: "Prototipo 22", image: "Prototipo 22.jpeg" },
+      { id: "prototipo_23", name: "Prototipo 23", image: "Prototipo 23.jpeg" },
+      { id: "prototipo_24", name: "Prototipo 24", image: "Prototipo 24.jpeg" },
+      { id: "prototipo_25", name: "Prototipo 25", image: "Prototipo 25.jpeg" },
+      { id: "prototipo_26", name: "Prototipo 26", image: "Prototipo 26.jpeg" },
+      { id: "prototipo_27", name: "Prototipo 27", image: "Prototipo 27.jpeg" }
+      // Agrega aquí los prototipos restantes de tu carpeta si tienes más hasta completar los 27
+    ];
+
+    const participantId =
+      "part_" + Math.random().toString(36).substring(2, 9) + "_" + Date.now().toString(36);
+
+    let activePool = [];
+    let leftDesign = null;
+    let rightDesign = null;
+    let nextDesignIndex = 2;
+    let keptSide = null;
+    let roundNumber = 1;
+    let totalRounds = 0;
+    let sessionLog = [];
+
+    function shuffleArray(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initRoundState() {
+      activePool = shuffleArray(FLOOR_DESIGNS);
+      totalRounds = Math.max(activePool.length - 1, 0);
+      leftDesign = activePool[0] || null;
+      rightDesign = activePool[1] || null;
+      nextDesignIndex = 2;
+      keptSide = null;
+      roundNumber = 1;
+
+      document.getElementById("subtitleText").textContent =
+        `Se compararán todos los ${activePool.length} diseños en orden aleatorio (${totalRounds} comparaciones). El ganador se queda en su lado.`;
+    }
+
+    function sendVoteToSheet(payload) {
+      sessionLog.push(payload);
+      if (!SHEET_WEBHOOK_URL) return;
+
+      fetch(SHEET_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+
+    function updateProgress() {
+      const done = Math.min(roundNumber - 1, totalRounds);
+      const pct = totalRounds > 0 ? (done / totalRounds) * 100 : 100;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+
+      if (roundNumber <= totalRounds && leftDesign && rightDesign) {
+        document.getElementById("progressText").textContent =
+          `Comparación ${roundNumber} de ${totalRounds}`;
+      } else {
+        document.getElementById("progressBar").style.width = "100%";
+        document.getElementById("progressText").textContent =
+          `¡Completaste las ${totalRounds} comparaciones!`;
+      }
+    }
+
+    function chooseDesign(chosenSide) {
+      if (!leftDesign || !rightDesign) return;
+
+      const winner = chosenSide === "left" ? leftDesign : rightDesign;
+      const loser = chosenSide === "left" ? rightDesign : leftDesign;
+      const isFinalRound = roundNumber === totalRounds;
+
+      sendVoteToSheet({
+        timestamp: new Date().toISOString(),
+        participant_id: participantId,
+        pool_size: activePool.length,
+        round: roundNumber,
+        chosen_side: chosenSide,
+        winner_id: winner.id,
+        winner_name: winner.name,
+        loser_id: loser.id,
+        loser_name: loser.name,
+        is_final_round: isFinalRound
+      });
+
+      if (chosenSide === "left") {
+        keptSide = "left";
+        rightDesign = nextDesignIndex < activePool.length ? activePool[nextDesignIndex] : null;
+      } else {
+        keptSide = "right";
+        leftDesign = nextDesignIndex < activePool.length ? activePool[nextDesignIndex] : null;
+      }
+
+      nextDesignIndex += 1;
+      roundNumber += 1;
+
+      render();
+    }
+
+    function getFinalWinner() {
+      if (keptSide === "left" && leftDesign) return leftDesign;
+      if (keptSide === "right" && rightDesign) return rightDesign;
+      return leftDesign || rightDesign;
+    }
+
+    function render() {
+      updateProgress();
+      const app = document.getElementById("app");
+
+      if (activePool.length < 2) {
+        app.innerHTML = "<div class='summary-card'><p>Configura al menos 2 diseños en FLOOR_DESIGNS.</p></div>";
+        return;
+      }
+
+      if (roundNumber > totalRounds || !leftDesign || !rightDesign) {
+        const finalWinner = getFinalWinner();
+        app.innerHTML = `
+          <div class="summary-card">
+            <h2>Tu piso favorito de todos los diseños</h2>
+            <p class="subtitle">Gracias por participar. Este fue el diseño que se mantuvo hasta el final:</p>
+            <img src="${finalWinner.image}" alt="${finalWinner.name}" onerror="this.style.display='none'" />
+            <h3>${finalWinner.name} (${finalWinner.id})</h3>
+            <label for="reasonInput" style="display:block; margin-top:14px; font-weight:600; text-align:left;">
+              Opcional: ¿Por qué te gustó más este diseño?
+            </label>
+            <textarea id="reasonInput" placeholder="Ej. Combina muy bien con la madera, se ve limpio, no cansa la vista..."></textarea>
+            <button class="pick-btn" id="sendCommentBtn">Enviar comentario y finalizar</button>
+            <p class="status-note" id="commentStatus"></p>
+            <div style="margin-top:18px;">
+              <button class="secondary-btn" onclick="restartRound()">Hacer otra ronda</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("sendCommentBtn").addEventListener("click", () => {
+          const comment = document.getElementById("reasonInput").value.trim();
+          sendVoteToSheet({
+            timestamp: new Date().toISOString(),
+            participant_id: participantId,
+            pool_size: activePool.length,
+            round: "comentario_final",
+            winner_id: finalWinner.id,
+            winner_name: finalWinner.name,
+            loser_id: "",
+            loser_name: "",
+            is_final_round: true,
+            comment
+          });
+          document.getElementById("commentStatus").textContent =
+            "¡Comentario registrado! Ya puedes cerrar esta ventana o hacer otra ronda.";
+          document.getElementById("sendCommentBtn").disabled = true;
+        });
+
+        return;
+      }
+
+      const displayedSoFar = Math.min(nextDesignIndex, activePool.length);
+
+      app.innerHTML = `
+        <div class="arena">
+          <div class="option-card ${keptSide === "left" ? "kept" : ""}">
+            <div class="badge-row">
+              <span>Lado izquierdo</span>
+              <span class="${keptSide === "left" ? "badge-kept" : "badge-challenger"}">
+                ${keptSide === "left" ? "Ganador (se queda)" : "En competencia"}
+              </span>
+            </div>
+            <div class="img-box">
+              <img src="${leftDesign.image}" alt="${leftDesign.name}" />
+            </div>
+            <div class="card-footer">
+              <div class="design-title">${leftDesign.name}</div>
+              <button class="pick-btn" onclick="chooseDesign('left')">Me gusta más este</button>
+            </div>
+          </div>
+
+          <div class="option-card ${keptSide === "right" ? "kept" : ""}">
+            <div class="badge-row">
+              <span>Lado derecho</span>
+              <span class="${keptSide === "right" ? "badge-kept" : "badge-challenger"}">
+                ${keptSide === "right" ? "Ganador (se queda)" : `Revisados: ${displayedSoFar} de ${activePool.length}`}
+              </span>
+            </div>
+            <div class="img-box">
+              <img src="${rightDesign.image}" alt="${rightDesign.name}" />
+            </div>
+            <div class="card-footer">
+              <div class="design-title">${rightDesign.name}</div>
+              <button class="pick-btn" onclick="chooseDesign('right')">Me gusta más este</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function restartRound() {
+      initRoundState();
+      render();
+    }
+
+    initRoundState();
+    render();
+  </script>
+</body>
+</html>
